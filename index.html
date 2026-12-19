@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1" name="viewport" />
-  <meta content="light dark" name="color-scheme" />
-  <meta content="#22C55D" name="theme-color" />
+  <meta content="light dark" id="colorSchemeMeta" name="color-scheme" />
+  <meta content="#003C2E" id="themeColorMeta" name="theme-color" />
   <meta content="سياسة الخصوصية لتطبيق مصروفي | Privacy Policy for Expensey." name="description" />
   <title>سياسة الخصوصية | مصروفي</title>
   <!--
@@ -33,40 +33,86 @@
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
       document.title = titles[lang] || titles.en;
       window.__privacyLang = lang;
+
+      let savedTheme = null;
+      try { savedTheme = localStorage.getItem("expensey_privacy_theme"); } catch (_) { }
+      const themePref = ["system", "light", "dark"].includes(savedTheme) ? savedTheme : "system";
+      const systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const resolvedTheme = themePref === "system" ? (systemDark ? "dark" : "light") : themePref;
+      document.documentElement.setAttribute("data-theme-pref", themePref);
+      document.documentElement.setAttribute("data-theme", resolvedTheme);
+      const colorSchemeMeta = document.getElementById("colorSchemeMeta");
+      const themeColorMeta = document.getElementById("themeColorMeta");
+      if (colorSchemeMeta) {
+        colorSchemeMeta.setAttribute("content", themePref === "system" ? "light dark" : resolvedTheme);
+      }
+      if (themeColorMeta) {
+        themeColorMeta.setAttribute("content", resolvedTheme === "dark" ? "#101D19" : "#003C2E");
+      }
+      window.__privacyThemePref = themePref;
     })();
   </script>
   <style>
     :root {
-      --bg: #F8FAFC;
+      --bg: #F6F8F5;
       --surface: #FFFFFF;
-      --surface-soft: #DEF4E8;
-      --text: #111827;
-      --muted: #718096;
-      --primary: #22C55D;
-      --primary-strong: #16A34A;
-      --border: #CDEED9;
-      --warning-bg: #FFF7E6;
-      --warning-border: #E7BD62;
-      --shadow: 0 18px 50px rgba(34, 197, 93, 0.09);
+      --surface-soft: #EAF1EC;
+      --text: #17352D;
+      --muted: #465E54;
+      --primary: #176B58;
+      --primary-strong: #003C2E;
+      --primary-action-surface: #003C2E;
+      --on-primary-action-surface: #FFFFFF;
+      --primary-action-border: #003C2E;
+      --accent: #80591E;
+      --border: #D6E0D9;
+      --warning-bg: #FFF0D2;
+      --warning-border: #80530B;
+      --shadow: 0 18px 50px rgba(0, 60, 46, 0.08);
+      --action-shadow: 0 8px 20px rgba(0, 60, 46, 0.18);
       --radius-xl: 28px;
       --radius-lg: 20px;
       --radius-md: 14px;
       --max-width: 920px;
     }
 
+    :root[data-theme="dark"] {
+      --bg: #101D19;
+      --surface: #1E302A;
+      --surface-soft: #283D35;
+      --text: #E6F1EB;
+      --muted: #BCD0C4;
+      --primary: #7ACAA6;
+      --primary-strong: #7ACAA6;
+      --primary-action-surface: #294E40;
+      --on-primary-action-surface: #E6F1EB;
+      --primary-action-border: #6A9281;
+      --accent: #E6BC78;
+      --border: #385045;
+      --warning-bg: #493B24;
+      --warning-border: #F1C477;
+      --shadow: none;
+      --action-shadow: none;
+    }
+
     @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #00152B;
-        --surface: #151C2E;
-        --surface-soft: #152B2E;
-        --text: #F8FAFC;
-        --muted: #8491A6;
-        --primary: #22C55D;
-        --primary-strong: #4ADE80;
-        --border: #21463D;
-        --warning-bg: #2B2417;
-        --warning-border: #80652D;
+      :root:not([data-theme="light"]) {
+        --bg: #101D19;
+        --surface: #1E302A;
+        --surface-soft: #283D35;
+        --text: #E6F1EB;
+        --muted: #BCD0C4;
+        --primary: #7ACAA6;
+        --primary-strong: #7ACAA6;
+        --primary-action-surface: #294E40;
+        --on-primary-action-surface: #E6F1EB;
+        --primary-action-border: #6A9281;
+        --accent: #E6BC78;
+        --border: #385045;
+        --warning-bg: #493B24;
+        --warning-border: #F1C477;
         --shadow: none;
+        --action-shadow: none;
       }
     }
 
@@ -81,7 +127,7 @@
     body {
       margin: 0;
       background:
-        radial-gradient(circle at top right, rgba(20, 125, 100, 0.09), transparent 34rem),
+        radial-gradient(circle at top right, rgba(23, 107, 88, 0.09), transparent 34rem),
         var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
@@ -384,7 +430,7 @@
     }
 
     .placeholder {
-      color: #a14c27;
+      color: var(--accent);
       font-weight: 800;
       direction: ltr;
       unicode-bidi: isolate;
@@ -490,10 +536,18 @@
     }
 
 
-    .lang-switch {
+    .hero-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 0 0 24px;
+    }
+
+    .lang-switch,
+    .theme-switch {
       width: fit-content;
       max-width: 100%;
-      margin: 0 0 24px auto;
       padding: 6px;
       display: flex;
       gap: 6px;
@@ -502,14 +556,49 @@
       border: 1px solid var(--border);
     }
 
-    html.ar-active .lang-switch {
-      margin-right: 0;
-      margin-left: auto;
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    html.en-active .lang-switch {
-      margin-left: 0;
-      margin-right: auto;
+    .theme-btn:hover {
+      transform: translateY(-1px);
+      background: var(--surface-soft);
+      color: var(--primary-strong);
+    }
+
+    .theme-btn:focus-visible,
+    .lang-btn:focus-visible {
+      outline: 2px solid var(--primary-strong);
+      outline-offset: 2px;
+    }
+
+    .theme-btn[aria-pressed="true"] {
+      background: var(--primary-action-surface);
+      color: var(--on-primary-action-surface);
+      box-shadow: inset 0 0 0 1px var(--primary-action-border), var(--action-shadow);
+    }
+
+    .theme-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    @media print {
+      .hero-controls {
+        display: none;
+      }
     }
 
     .lang-btn {
@@ -531,9 +620,9 @@
     }
 
     .lang-btn.active {
-      color: #FFFFFF;
-      background: var(--primary);
-      box-shadow: 0 8px 20px rgba(34, 197, 93, 0.22);
+      color: var(--on-primary-action-surface);
+      background: var(--primary-action-surface);
+      box-shadow: inset 0 0 0 1px var(--primary-action-border), var(--action-shadow);
     }
 
     .info-grid {
@@ -560,6 +649,37 @@
     .info-item span {
       color: var(--text);
       font-weight: 700;
+    }
+
+    .developer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dev-site-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--primary-strong);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .dev-site-link:hover,
+    .dev-site-link:focus-visible {
+      background: var(--primary-strong);
+      border-color: var(--primary-strong);
+      color: var(--surface);
+      outline: none;
     }
 
     html.ar-active .content [lang="en"] {
@@ -594,9 +714,29 @@
 <body>
   <main class="page content">
     <header class="hero">
-      <div aria-label="Language switcher" class="lang-switch" role="group">
-        <button aria-label="Switch language" class="lang-btn active" data-lang="en" id="languageToggle"
-          type="button">English</button>
+      <div class="hero-controls">
+        <div aria-label="Language switcher" class="lang-switch" role="group">
+          <button aria-label="Switch language" class="lang-btn active" data-lang="en" id="languageToggle"
+            type="button">English</button>
+        </div>
+        <div aria-label="Theme switcher" class="theme-switch" id="themeSwitch" role="group">
+          <button aria-label="Light theme" aria-pressed="false" class="theme-btn" data-theme-btn="light"
+            id="themeLightBtn" type="button">
+            <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+              stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+            </svg>
+          </button>
+          <button aria-label="Dark theme" aria-pressed="false" class="theme-btn" data-theme-btn="dark" id="themeDarkBtn"
+            type="button">
+            <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+              stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+        </div>
       </div>
       <img aria-hidden="true" alt="" class="logo" src="icon.png" />
       <h1 lang="ar">سياسة الخصوصية</h1>
@@ -612,9 +752,8 @@
         This policy explains the data processed by the app, how it remains under your control,
         and what happens when you export, share, or contact us.
       </p>
-      <div class="meta"><span lang="ar"><strong>آخر تحديث:</strong>&nbsp; 15 يوليو 2026</span><span
-          lang="en"><strong>Last
-            updated:</strong>&nbsp; July 15, 2026</span></div>
+      <div class="meta"><span lang="ar"><strong>آخر تحديث:</strong>&nbsp; 18 ديسمبر 2026</span><span
+          lang="en"><strong>Last updated:</strong>&nbsp; December 18, 2026</span></div>
     </header>
     <div aria-label="ملخص الخصوصية" class="badges" lang="ar">
       <div class="badge"><strong>لا حسابات</strong><span>لا تحتاج إلى تسجيل دخول أو إنشاء حساب.</span></div>
@@ -623,7 +762,8 @@
 
       <div class="badge"><strong>بيانات محلية</strong><span>تبقى مصروفاتك وإعداداتك المالية محفوظة على
           جهازك.</span></div>
-      <div class="badge"><strong>تحكّم كامل</strong><span>أنت من يملك قرار التصدير أو النسخ الاحتياطي أو حذف بياناتك.</span></div>
+      <div class="badge"><strong>تحكّم كامل</strong><span>أنت من يملك قرار التصدير أو النسخ الاحتياطي أو حذف
+          بياناتك.</span></div>
     </div>
     <div aria-label="Privacy summary" class="badges" lang="en">
       <div class="badge"><strong>No accounts</strong><span>No sign-in or account creation is required.</span></div>
@@ -632,7 +772,8 @@
 
       <div class="badge"><strong>Local data</strong><span>Your expenses and financial settings remain stored
           on your device.</span></div>
-      <div class="badge"><strong>Full control</strong><span>You control whether to export, back up, or delete your data.</span></div>
+      <div class="badge"><strong>Full control</strong><span>You control whether to export, back up, or delete your
+          data.</span></div>
     </div>
     <div class="layout">
       <nav aria-label="محتويات سياسة الخصوصية" class="toc">
@@ -645,7 +786,7 @@
             <li><a href="#local-data">4. البيانات المحلية</a></li>
             <li><a href="#not-collected">5. ما لا نجمعه</a></li>
             <li><a href="#purpose">6. أغراض المعالجة</a></li>
-            <li><a href="#security">7. الحماية وقفل التطبيق</a></li>
+            <li><a href="#security">7. الحماية والخصوصية المحلية</a></li>
             <li><a href="#exports">8. التصدير والنسخ الاحتياطي</a></li>
             <li><a href="#widget">9. أداة الشاشة الرئيسية</a></li>
             <li><a href="#external">10. الخدمات والإجراءات الخارجية</a></li>
@@ -664,7 +805,7 @@
             <li><a href="#local-data">4. Data stored locally</a></li>
             <li><a href="#not-collected">5. Data we do not collect</a></li>
             <li><a href="#purpose">6. Purposes of processing</a></li>
-            <li><a href="#security">7. Security and app lock</a></li>
+            <li><a href="#security">7. Security and local privacy</a></li>
             <li><a href="#exports">8. Export and backup</a></li>
             <li><a href="#widget">9. Home screen widget</a></li>
             <li><a href="#external">10. External actions and services</a></li>
@@ -680,10 +821,17 @@
           <h2>1. معلومات التطبيق والمطور</h2>
           <p>يوضح هذا القسم المعلومات الأساسية الخاصة بالتطبيق والمطور المسؤول عنه.</p>
           <div class="info-grid">
-            <div class="info-item"><strong>اسم التطبيق</strong><span>مصروفي</span></div>
+            <div class="info-item"><strong>اسم التطبيق</strong><span>مصروفي - المصروفات والميزانية</span></div>
             <div class="info-item"><strong>نوع التطبيق</strong><span>تطبيق لإدارة المصروفات والتخطيط المالي
                 الشخصي</span></div>
-            <div class="info-item"><strong>اسم المطور</strong><span>يِرُو</span></div>
+            <div class="info-item">
+              <strong>اسم المطور</strong>
+              <div class="developer-row">
+                <span>يِرُو</span>
+                <a class="dev-site-link" href="https://yirow-dev.web.app/ar/" rel="noopener noreferrer"
+                  target="_blank">الموقع الرسمي للمطوّر</a>
+              </div>
+            </div>
             <div class="info-item"><strong>البريد الإلكتروني للتواصل</strong><span>Yirow.dev@gmail.com</span></div>
           </div>
         </div>
@@ -691,10 +839,17 @@
           <h2>1. App and Developer Information</h2>
           <p>This section provides the basic information about the app and its developer.</p>
           <div class="info-grid">
-            <div class="info-item"><strong>App name</strong><span>Expensey</span></div>
+            <div class="info-item"><strong>App name</strong><span>Expensey - Budget & Expenses</span></div>
             <div class="info-item"><strong>App type</strong><span>Personal expense management and financial planning
                 app</span></div>
-            <div class="info-item"><strong>Developer name</strong><span>Yirow</span></div>
+            <div class="info-item">
+              <strong>Developer name</strong>
+              <div class="developer-row">
+                <span>Yirow</span>
+                <a class="dev-site-link" href="https://yirow-dev.web.app/en/" rel="noopener noreferrer"
+                  target="_blank">Official developer website</a>
+              </div>
+            </div>
             <div class="info-item"><strong>Contact email</strong><span>Yirow.dev@gmail.com</span></div>
           </div>
         </div>
@@ -703,8 +858,9 @@
         <div lang="ar">
           <h2>2. نطاق هذه السياسة</h2>
           <p>
-            تنطبق هذه السياسة على تطبيق <strong>مصروفي</strong> على الأجهزة
-            المحمولة، وعلى صفحة سياسة الخصوصية هذه. ويُقصد بعبارة «التطبيق» في هذه
+            تنطبق هذه السياسة على تطبيق <strong>مصروفي</strong> للأجهزة التي تعمل بنظام Android، وعلى صفحة سياسة
+            الخصوصية الخاصة به، فيما يتعلق بآليات التعامل مع البيانات والخدمات الموضحة أدناه. ويُقصد بعبارة «التطبيق» في
+            هذه
             السياسة تطبيق مصروفي، وبعبارة «المطوّر» مطوّر تطبيق مصروفي.
           </p>
           <p>
@@ -716,7 +872,9 @@
         <div lang="en">
           <h2>2. Scope of This Policy</h2>
           <p>
-            This policy applies to the <strong>Expensey</strong> mobile app and to this privacy policy page.
+            This policy applies to the <strong>Expensey</strong> app for Android devices and to this privacy policy
+            page,
+            regarding the data handling and service practices described below.
             In this policy, “the app” means Expensey, and “the developer” means the developer of Expensey.
           </p>
           <p>
@@ -733,11 +891,15 @@
             يعمل مصروفي وفق مبدأ <strong>التخزين المحلي أولاً</strong>. لا يحتاج
             المستخدم إلى إنشاء حساب، ولا يرسل التطبيق تلقائياً المصروفات أو الدخل أو
             الميزانيات أو الديون أو غيرها من البيانات المالية إلى خوادم المطوّر.
+            لا يوفر التطبيق مزامنة سحابية يديرها المطور. وقد يوفر نظام التشغيل خدمات مستقلة للنسخ الاحتياطي أو نقل
+            بيانات التطبيقات بين الأجهزة، بحسب إعدادات الجهاز وإصدار النظام وسياسات مزوده. ولا يدير مطور مصروفي هذه
+            الخدمات.
           </p>
           <div class="summary">
             <div class="summary-item">
               <strong>مكان البيانات</strong>
-              على جهازك، ما لم تختر بنفسك تصديرها أو مشاركتها.
+              تُخزن البيانات محليًا على جهازك، مع إمكانية تصديرها أو مشاركتها باختيارك، ومراعاة خدمات النسخ والنقل التي
+              قد يوفرها نظام التشغيل.
             </div>
             <div class="summary-item">
               <strong>الحسابات</strong>
@@ -758,11 +920,15 @@
           <p>
             Expensey follows a <strong>local-first storage</strong> approach. You do not need to create an
             account, and the app does not automatically send expenses, income, budgets, debts, or other
-            financial data to the developer’s servers.
+            financial data to the developer’s servers. The app does not provide developer-managed cloud synchronization.
+            The operating system may provide independent backup or device-transfer services, depending on device
+            settings, the operating system version, and the provider's policies. These services are not managed by the
+            developer of Expensey.
           </p>
           <div class="summary">
-            <div class="summary-item"><strong>Where data is stored</strong>On your device, unless you choose to export
-              or share it.</div>
+            <div class="summary-item"><strong>Where data is stored</strong>Data is stored locally on your device, with
+              optional export or sharing under your control, subject to any backup or transfer services provided by the
+              operating system.</div>
             <div class="summary-item"><strong>Accounts</strong>There is no sign-in or user profile held by the
               developer.</div>
             <div class="summary-item"><strong>Ads and tracking</strong>The app does not include ads or
@@ -796,12 +962,14 @@
               </tr>
               <tr>
                 <td data-label="نوع البيانات">بيانات التخطيط المالي</td>
-                <td data-label="أمثلة">الدخل الشهري، الميزانية، أهداف الادخار، ميزانيات التصنيفات، والخطط المؤقتة</td>
+                <td data-label="أمثلة">إعدادات الدخل الشهري، الميزانية، أهداف الادخار، اللقطات الشهرية التاريخية
+                  للتخطيط، ميزانيات التصنيفات، والخطط المؤقتة</td>
                 <td data-label="مكان المعالجة الافتراضي">محلياً على الجهاز</td>
               </tr>
               <tr>
                 <td data-label="نوع البيانات">بيانات التنظيم</td>
-                <td data-label="أمثلة">التصنيفات المخصصة، القوالب، المصاريف المتكررة، والاقتراحات المحلية</td>
+                <td data-label="أمثلة">التصنيفات المخصصة، القوالب، تفضيلات ترتيب القوالب والتصنيفات، المصروفات المتكررة،
+                  والاقتراحات المحلية</td>
                 <td data-label="مكان المعالجة الافتراضي">محلياً على الجهاز</td>
               </tr>
               <tr>
@@ -811,12 +979,14 @@
               </tr>
               <tr>
                 <td data-label="نوع البيانات">تفضيلات التطبيق</td>
-                <td data-label="أمثلة">اللغة، العملة، المظهر، تخصيص الواجهة، ووضع الخصوصية</td>
+                <td data-label="أمثلة">اللغة، العملة، المظهر، تخصيص العرض والشاشة الرئيسية، وتفضيلات إخفاء المبالغ
+                  والويدجت</td>
                 <td data-label="مكان المعالجة الافتراضي">محلياً على الجهاز</td>
               </tr>
               <tr>
-                <td data-label="نوع البيانات">حالة الاستخدام المحلية</td>
-                <td data-label="أمثلة">إكمال التهيئة الأولى وآخر إصدار تمت مشاهدة قسم «ما الجديد» فيه</td>
+                <td data-label="نوع البيانات">حالة الاستخدام والتعافي المحلية</td>
+                <td data-label="أمثلة">إكمال التهيئة الأولى، آخر إصدار لـ«ما الجديد»، حالة المراجعة الشهرية وملخص الشهر
+                  السابق، وبيانات التعافي المحلية المؤقتة المستخدمة لحماية البيانات عند الاستعادة</td>
                 <td data-label="مكان المعالجة الافتراضي">محلياً على الجهاز</td>
               </tr>
             </tbody>
@@ -849,13 +1019,15 @@
               </tr>
               <tr>
                 <td data-label="Data type">Financial planning data</td>
-                <td data-label="Examples">Monthly income, budget, savings goals, category budgets, and temporary plans
+                <td data-label="Examples">Monthly income, budget, savings goal settings, historical monthly planning
+                  snapshots, category budgets, and temporary plans
                 </td>
                 <td data-label="Default processing location">Locally on your device</td>
               </tr>
               <tr>
                 <td data-label="Data type">Organization data</td>
-                <td data-label="Examples">Custom categories, templates, recurring expenses, and local suggestions</td>
+                <td data-label="Examples">Custom categories, templates, template and category order preferences,
+                  recurring expenses, and local suggestions</td>
                 <td data-label="Default processing location">Locally on your device</td>
               </tr>
               <tr>
@@ -865,12 +1037,15 @@
               </tr>
               <tr>
                 <td data-label="Data type">App preferences</td>
-                <td data-label="Examples">Language, currency, appearance, interface customization, and privacy mode</td>
+                <td data-label="Examples">Language, currency, appearance, display and Home screen customization, and
+                  amount and widget masking preferences</td>
                 <td data-label="Default processing location">Locally on your device</td>
               </tr>
               <tr>
-                <td data-label="Data type">Local usage state</td>
-                <td data-label="Examples">Completion of first-run onboarding and the last version viewed in “What’s New”
+                <td data-label="Data type">Local usage and recovery state</td>
+                <td data-label="Examples">Completion of first-run onboarding, last viewed “What’s New” version, monthly
+                  review and previous month summary state, and temporary local recovery materials used to protect data
+                  during restoration
                 </td>
                 <td data-label="Default processing location">Locally on your device</td>
               </tr>
@@ -895,7 +1070,7 @@
             <li>بيانات البطاقات البنكية أو كلمات مرور الحسابات البنكية.</li>
             <li>المعرّفات الإعلانية أو بيانات مخصصة للإعلانات.</li>
             <li>سجل تصفح أو تحليلات سلوكية ترسل إلى المطوّر.</li>
-            <li>بيانات البصمة أو صورة الوجه الخام.</li>
+            <li>بيانات بيومترية؛ لا يطلب التطبيق الوصول إلى البصمة أو الوجه ولا يعالج بيانات بيومترية.</li>
           </ul>
           <div class="notice">
             <strong>تنبيه بشأن الأسماء والملاحظات</strong>
@@ -915,7 +1090,8 @@
             <li>Bank card details or online banking passwords.</li>
             <li>Advertising identifiers or data used for personalized advertising.</li>
             <li>Browsing history or behavioral analytics sent to the developer.</li>
-            <li>Raw fingerprint or facial data.</li>
+            <li>Biometric data; the app does not request fingerprint or facial authentication access and does not
+              process biometric data.</li>
           </ul>
           <div class="notice">
             <strong>Note about names and notes</strong>
@@ -932,11 +1108,11 @@
           <ul>
             <li>تسجيل المصروفات وتعديلها وعرضها والبحث فيها.</li>
             <li>حساب الإجماليات والميزانيات والتوقعات والتحليلات المحلية.</li>
-            <li>إدارة التصنيفات والقوالب والمصاريف المتكررة والخطط المؤقتة والديون.</li>
+            <li>إدارة التصنيفات والقوالب والمصروفات المتكررة والخطط المؤقتة والديون.</li>
             <li>تخصيص اللغة والعملة والمظهر وأقسام الشاشة الرئيسية.</li>
             <li>إظهار أداة الشاشة الرئيسية عند تفعيلها.</li>
             <li>إنشاء التقارير والنسخ الاحتياطية والملفات التي يطلبها المستخدم.</li>
-            <li>حماية الوصول إلى التطبيق عند تفعيل رمز القفل أو التحقق البيومتري.</li>
+            <li>إخفاء المبالغ والحالات المالية الحساسة داخل واجهة التطبيق، وإنهاء الكشف المؤقت عند مغادرة التطبيق.</li>
           </ul>
         </div>
         <div lang="en">
@@ -949,53 +1125,51 @@
             <li>Customizing language, currency, appearance, and home screen sections.</li>
             <li>Displaying the home screen widget when enabled.</li>
             <li>Creating reports, backups, and files requested by the user.</li>
-            <li>Protecting access to the app when PIN lock or biometric authentication is enabled.</li>
+            <li>Masking sensitive financial amounts and states in the app interface, and ending temporary reveal
+              sessions when the app leaves the foreground.</li>
           </ul>
         </div>
       </section>
       <section id="security">
         <div lang="ar">
-          <h2>7. الحماية، رمز القفل، والبصمة</h2>
-          <h3>رمز القفل</h3>
+          <h2>7. الحماية والخصوصية المحلية</h2>
+          <h3>إخفاء المبالغ والحالات المالية</h3>
           <p>
-            عند تفعيل قفل التطبيق، لا يُخزَّن رمز القفل بصورته النصية داخل قاعدة بيانات
-            التطبيق. يُخزن تمثيل غير قابل للعكس منه في مساحة التخزين الآمنة التي يوفرها
-            نظام التشغيل. لا يملك المطوّر نسخة من الرمز ولا يستطيع استعادته عن بُعد.
+            يوفر التطبيق وضعًا لإخفاء المبالغ والنسب والحالات المالية الحساسة بصريًا ودلاليًا للحد من الاطلاع العابر.
+            ويشمل ذلك تحييد الألوان والأيقونات والرسوم وأشرطة التقدم التي قد تكشف المعلومات المالية المحجوبة بصورة غير
+            مباشرة، مثل حالة توقع نهاية الشهر. وتستخدم العناصر المالية المحجوبة أوصافًا محايدة لقارئات الشاشة دون قراءة
+            القيم أو الحالات المالية المخفية. يتيح زر العين الكشف المؤقت لمدة 15 أو 30 أو 60 ثانية، مع إمكانية إعادة
+            الإخفاء فورًا. وعند انتهاء المدة أو إعادة الإخفاء أو مغادرة التطبيق، تُحجب المعلومات المالية مجددًا، بما في
+            ذلك الإشعارات الداخلية المؤقتة التي تتضمن مبالغ أو معلومات مالية حساسة.
           </p>
-          <h3>البصمة أو التعرف على الوجه</h3>
+          <h3>حدود الحماية والتخزين المحلي</h3>
           <p>
-            عند اختيار التحقق البيومتري، تتم عملية المطابقة بواسطة نظام التشغيل
-            وواجهة الأمان الخاصة بالجهاز. لا يحصل مصروفي على بصمة المستخدم أو صورة
-            وجهه أو قالب البيانات البيومترية، وإنما يتلقى فقط نتيجة نجاح التحقق أو فشله.
-          </p>
-          <h3>حدود الحماية المحلية</h3>
-          <p>
-            قفل التطبيق ووضع إخفاء المبالغ يساعدان في منع الاطلاع العابر داخل واجهة
-            التطبيق، لكن <strong>قاعدة البيانات المحلية نفسها ليست مشفّرة على مستوى
-              التخزين في الإصدار الحالي</strong>. لذلك يُنصح بتفعيل قفل الجهاز، وعدم
-            مشاركة الجهاز مع أشخاص غير موثوقين، وحفظ الملفات المصدرة في مكان آمن.
+            يساعد إخفاء المبالغ في الحد من الاطلاع العابر داخل واجهة التطبيق، لكنه لا يمثل قفلاً أمنياً للتطبيق، ولا
+            يوفر التطبيق حالياً رمز PIN أو تحققاً بيومترياً مستقلاً. كما لا يمنع إخفاء المبالغ نظام التشغيل من إنشاء
+            معاينة للتطبيق في شاشة التطبيقات الحديثة أو تصوير الشاشة، كما أن قاعدة بيانات Hive المحلية نفسها ليست مشفرة
+            على مستوى التخزين. يُنصح باستخدام قفل الجهاز وعدم مشاركة الجهاز مع أشخاص غير موثوقين.
           </p>
         </div>
         <div lang="en">
-          <h2>7. Security, PIN Lock, and Biometrics</h2>
-          <h3>PIN lock</h3>
+          <h2>7. Security and Local Privacy</h2>
+          <h3>Amount and Financial State Masking</h3>
           <p>
-            When app lock is enabled, the PIN is not stored as plain text in the app database.
-            A non-reversible representation of it is stored in the secure storage provided by the operating system.
-            The developer does not have a copy of the PIN and cannot recover it remotely.
+            The app provides a privacy mode that visually and semantically masks sensitive financial amounts,
+            percentages, and financial statuses to reduce casual viewing. This includes neutralizing colors, icons,
+            charts, and progress bars that could indirectly reveal masked financial information, such as the month-end
+            projection status. Masked financial elements use neutral screen reader descriptions without revealing hidden
+            values or financial statuses. The eye icon allows temporary disclosure for 15, 30, or 60 seconds, with the
+            option to re-mask immediately. When the duration expires, masking is re-enabled, or the user leaves the app,
+            financial information is masked again, including temporary in-app notifications containing amounts or
+            sensitive financial information.
           </p>
-          <h3>Fingerprint or facial recognition</h3>
+          <h3>Protection Limits and Local Storage</h3>
           <p>
-            When biometric authentication is selected, matching is performed by the operating system and
-            the device’s security interface. Expensey does not receive your fingerprint, facial image,
-            or biometric template. It receives only the result of the authentication attempt.
-          </p>
-          <h3>Limits of local protection</h3>
-          <p>
-            App lock and amount masking help prevent casual viewing inside the app. However,
-            <strong>the local database itself is not encrypted at the storage level in the current version</strong>.
-            We therefore recommend enabling your device lock, avoiding sharing the device with untrusted people,
-            and storing exported files in a secure location.
+            Amount masking helps reduce casual viewing inside the app interface, but it is not an app security lock, and
+            the app does not currently provide a PIN or independent biometric authentication. Amount masking also does
+            not prevent the operating system from creating an app preview in the recent-apps screen or taking
+            screenshots, and the local Hive database is not encrypted at the storage level. We recommend using a device
+            lock and avoiding sharing the device with untrusted people.
           </p>
         </div>
       </section>
@@ -1004,24 +1178,64 @@
           <h2>8. النسخ الاحتياطي، الاستيراد، التصدير، والمشاركة</h2>
           <p>
             لا تغادر البيانات جهازك بسبب هذه الوظائف إلا بعد إجراء واضح يختاره المستخدم.
+            يتم إنشاء ملفات التصدير محلياً، ولا يعني نجاح إنشاء الملف أنه أُرسل أو استلمته جهة خارجية. وتظل مشاركته أو
+            نقله إلى موقع خارجي خاضعة للإجراء الذي يختاره المستخدم.
             وقد ينشئ التطبيق الأنواع التالية:
           </p>
-          <h3>النسخة الاحتياطية العادية</h3>
+          <h3>النسخة الاحتياطية غير المشفّرة</h3>
           <p>
-            قد تحتوي النسخة الاحتياطية العادية على بيانات مالية وإعدادات بصيغة قابلة
-            للقراءة. هذه النسخة <strong>غير مشفّرة</strong>، ولذلك يجب عدم مشاركتها مع
-            الآخرين وحفظها في موقع موثوق.
+            قد تحتوي النسخة الاحتياطية غير المشفّرة على بيانات مالية وإعدادات بصيغة قابلة للقراءة. ولا توفر هذه النسخة
+            حماية بالتشفير، ولذلك ينبغي عدم مشاركتها مع الآخرين وحفظها في موقع موثوق.
           </p>
           <h3>النسخة الاحتياطية المشفّرة</h3>
           <p>
             يستطيع المستخدم إنشاء نسخة مشفّرة بكلمة مرور. لا تُرسل كلمة المرور إلى
             المطوّر ولا تُحفظ لديه، ولا يمكن استعادة النسخة إذا نُسيت كلمة المرور.
           </p>
-          <h3>ملفات CSV وPDF وصورة ملخص الشهر</h3>
+          <h3>استعادة النسخ الاحتياطية وحماية البيانات الأصلية</h3>
           <p>
-            تحتوي الملفات والتقارير والصور الناتجة على البيانات والمبالغ الحقيقية
-            المطلوبة للتصدير، حتى عندما يكون وضع إخفاء المبالغ مفعلاً داخل واجهة
-            التطبيق. يجب معاينة الملف واختيار جهة المشاركة بعناية.
+            يعاين التطبيق محتوى النسخة الاحتياطية ويتحقق من توافقها قبل الاستعادة، ولا يبدأ استبدال البيانات إلا بعد
+            تأكيد المستخدم.
+          </p>
+          <p>
+            تستبدل الاستعادة البيانات الحالية المشمولة بنطاق النسخة الاحتياطية، ولا تمثل دمجًا عامًا للنسختين. وقد يحتفظ
+            التطبيق مؤقتًا بالبيانات الأصلية داخل مساحة تخزينه المحلية لتمكين التراجع أو التعافي عند تعثر العملية.
+          </p>
+          <p>
+            يمنع التطبيق استخدام الوظائف المالية عند تعذر تأكيد سلامة البيانات بعد فشل الاستعادة أو التعافي، إلى حين
+            استعادة اتساق البيانات بصورة آمنة. ولا ينبغي مسح بيانات التطبيق أثناء هذه الحالة، لأن ذلك قد يتسبب في فقد
+            مواد التعافي المحلية.
+          </p>
+          <h3>ملفات التصدير المؤقتة المستخدمة للمشاركة</h3>
+          <p>
+            عند إنشاء ملف للتصدير أو المشاركة، مثل ملف نسخة احتياطية أو ملف CSV
+            أو تقرير PDF أو صورة ملخص الشهر، قد يحتفظ التطبيق بنسخة مؤقتة داخل
+            مساحة التطبيق بدلاً من حذفها فور إغلاق لوحة المشاركة، حتى تتمكن
+            الجهة المستلمة من الوصول إلى الملف. تُعتبر ملفات التصدير المؤقتة
+            منتهية بعد 24 ساعة، وتُنظف الملفات المنتهية عند تشغيل التطبيق لاحقاً.
+            لا يغيّر التخزين المؤقت طبيعة حماية الملف؛ فالنسخة الاحتياطية المشفّرة
+            تبقى مشفّرة، بينما تبقى النسخ الاحتياطية غير المشفّرة وملفات CSV وتقارير PDF
+            وصور ملخص الشهر غير مشفّرة وقابلة للقراءة.
+          </p>
+          <h3>ملفات CSV</h3>
+          <p>
+            يتيح التطبيق تصدير المصروفات فقط إلى ملف CSV قابل للقراءة بواسطة برامج
+            الجداول مثل Excel. قد يحتوي الملف على المبالغ والتواريخ والتصنيفات
+            والملاحظات وطريقة الدفع الاختيارية المرتبطة بالمصروفات، ولذلك فهو
+            <strong>غير مشفّر</strong> ويجب حفظه ومشاركته بعناية.
+          </p>
+          <p>
+            عند استيراد ملف CSV يختاره المستخدم، تتم قراءة الملف وتحليله محلياً على
+            الجهاز لإضافة المصروفات التي يؤكد المستخدم استيرادها. لا يُرفع ملف CSV
+            المستورد أو محتواه تلقائياً إلى خوادم المطوّر.
+          </p>
+          <h3>ملفات PDF وصورة ملخص الشهر</h3>
+          <p>
+            تحتوي التقارير والصور الناتجة على البيانات والمبالغ الحقيقية المطلوبة للتصدير، حتى عندما يكون وضع إخفاء
+            المبالغ مفعّلًا داخل واجهة التطبيق. وعند تفعيل الإخفاء، يعرض التطبيق تنبيهًا معلوماتيًا في خيارات PDF بأن
+            التقرير سيحتوي على المبالغ الحقيقية وغير المخفية. كما يظهر تنبيه المبالغ الحقيقية دائمًا في معاينة صورة ملخص
+            الشهر، سواء كان وضع الخصوصية مفعّلًا أم لا. ولا يؤدي وضع الإخفاء إلى حجب التصدير أو تغيير المبالغ الحقيقية
+            في الملفات الناتجة. ينبغي مراجعة الملف واختيار جهة المشاركة بعناية.
           </p>
           <h3>مسؤولية النسخ التي ينشئها المستخدم</h3>
           <p>
@@ -1034,24 +1248,69 @@
           <h2>8. Backup, Import, Export, and Sharing</h2>
           <p>
             Data does not leave your device through these features unless you take a clear action to do so.
+            Export files are created locally, and successful file creation does not mean a file was sent to or received
+            by an external party. Sharing or moving it to an external location remains subject to the action you choose.
             The app may create the following types of files:
           </p>
-          <h3>Standard backup</h3>
+          <h3>Unencrypted backup</h3>
           <p>
-            A standard backup may contain financial data and settings in a readable format.
-            This backup is <strong>not encrypted</strong>, so it should not be shared with others and should be stored
-            securely.
+            An unencrypted backup may contain financial data and settings in a readable format. This backup is not
+            protected by encryption and should not be shared with others. It should be stored securely.
           </p>
           <h3>Encrypted backup</h3>
           <p>
             You can create a password-protected encrypted backup. The password is not sent to or stored by
             the developer, and the backup cannot be restored if the password is forgotten.
           </p>
-          <h3>CSV, PDF, and monthly summary image files</h3>
+          <h3>Backup Restoration and Original Data Protection</h3>
           <p>
-            Generated files, reports, and images contain the real data and amounts requested for export,
-            even when amount masking is enabled in the app interface. Review the file and choose the recipient
-            carefully.
+            The app previews the backup contents and checks compatibility before restoration. Existing data is replaced
+            only after the user's confirmation.
+          </p>
+          <p>
+            Restoration replaces existing data covered by the backup rather than performing a general merge of both
+            datasets. The app may temporarily retain original data in its local storage to support rollback or recovery
+            if restoration fails.
+          </p>
+          <p>
+            If data integrity cannot be confirmed after a failed restoration or recovery, financial functionality
+            remains restricted until data consistency is safely restored. Clearing the app's data during this state may
+            remove local recovery materials and should be avoided.
+          </p>
+          <h3>Temporary Export Files Used for Sharing</h3>
+          <p>
+            When you create a file for export or sharing, such as a backup, CSV file,
+            PDF report, or monthly summary image, the app may keep a temporary copy
+            inside the app’s local storage instead of deleting it immediately after
+            the share sheet closes, so the receiving app can access it. Temporary
+            export files are considered expired after 24 hours, and expired files are
+            cleaned up on a later app startup. Temporary storage does not change the
+            file’s protection level: encrypted backups remain encrypted, while unencrypted
+            backups, CSV files, PDF reports, and monthly summary images remain
+            unencrypted and readable.
+          </p>
+          <h3>CSV files</h3>
+          <p>
+            The app allows you to export expense data only to a CSV file that can be
+            read by spreadsheet applications such as Excel. The file may contain
+            expense amounts, dates, categories, notes, and optional payment methods.
+            CSV files are <strong>not encrypted</strong>, so they should be stored and
+            shared carefully.
+          </p>
+          <p>
+            When you select a CSV file for import, the app reads and processes that
+            file locally on your device to add the expenses you confirm for import.
+            The imported CSV file and its contents are not automatically uploaded to
+            the developer’s servers.
+          </p>
+          <h3>PDF files and monthly summary images</h3>
+          <p>
+            Generated reports and images contain the actual data and amounts requested for export, even when amount
+            masking is enabled in the app interface. When masking is enabled, the PDF export options display an
+            informational warning that the report will contain actual, unmasked amounts. The monthly summary image
+            preview always displays a warning that the image contains actual amounts, regardless of whether privacy mode
+            is enabled. Amount masking does not block export or alter the actual amounts in exported files. Users should
+            review the file and choose the recipient carefully.
           </p>
           <h3>Your responsibility for created copies</h3>
           <p>
@@ -1067,16 +1326,23 @@
           <p>
             قد تعرض أداة مصروفي على الشاشة الرئيسية إجماليات اليوم والشهر. ولأن محتوى
             الأداة قد يكون مرئياً لمن يستطيع رؤية شاشة الجهاز، يوفر التطبيق خياراً
-            مستقلاً لإخفاء مبالغ الأداة. يتحمل المستخدم مسؤولية اختيار الإعداد المناسب
-            لطريقة استخدام جهازه.
+            مستقلاً لإخفاء مبالغ الأداة. لا تعتمد الأداة على حالة إخفاء المبالغ داخل التطبيق،
+            بل تملك إعداداً مستقلاً تماماً لحماية خصوصية بياناتك على الشاشة الرئيسية.
+            لا يؤدي الكشف المؤقت عن المبالغ داخل التطبيق إلى كشف مبالغ الأداة على الشاشة الرئيسية للجهاز. ويظل إعداد
+            خصوصية الأداة مستقلاً، مع تطبيق الحجب تلقائياً عند غياب بيانات صالحة أو تعذر التحقق منها.
+            يتحمل المستخدم مسؤولية اختيار الإعداد المناسب لطريقة استخدام جهازه.
           </p>
         </div>
         <div lang="en">
           <h2>9. Home Screen Widget</h2>
           <p>
             The Expensey home screen widget may display today’s and this month’s totals. Because widget content
-            can be visible to anyone who can view the device screen, the app provides a separate option to hide
-            widget amounts. You are responsible for selecting the setting that fits how you use your device.
+            can be visible to anyone who can view the device screen, the app provides a separate, independent option
+            to hide widget amounts. The widget’s masking state does not rely on the in-app privacy setting.
+            Temporary in-app amount reveals do not reveal widget amounts on the device home screen. The widget’s masking
+            setting remains independent, and masking is applied automatically when valid data is missing or cannot be
+            verified.
+            You are responsible for selecting the setting that fits how you use your device.
           </p>
         </div>
       </section>
@@ -1085,11 +1351,13 @@
           <h2>10. الإجراءات والخدمات الخارجية</h2>
           <h3>إرسال الملاحظات أو طلب الدعم</h3>
           <p>
-            عند اختيار «إرسال ملاحظة»، يفتح التطبيق تطبيق البريد المتاح على الجهاز
-            برسالة يعدّها مسبقاً. لا تُرسل الرسالة إلا بعد مراجعة المستخدم وموافقته.
-            قد تتضمن الرسالة معلومات تقنية عامة مثل اسم التطبيق، رقم الإصدار، نظام
-            التشغيل، ولغة التطبيق، إضافة إلى عنوان البريد ومحتوى الرسالة الذي يختاره
-            المستخدم. لا يرفق التطبيق بيانات مالية تلقائياً.
+            عند اختيار «إرسال ملاحظة»، يجهز التطبيق رسالة دعم تتضمن نوع الملاحظة
+            ونص المستخدم ومعلومات تقنية عامة مثل اسم التطبيق، رقم الإصدار، نظام
+            التشغيل، ولغة التطبيق. إذا توفر تطبيق بريد مناسب، يفتحه التطبيق بالرسالة
+            المعدة مسبقاً، ولا تُرسل إلا بعد مراجعة المستخدم وموافقته. وإذا لم يتوفر
+            تطبيق بريد مناسب، يمكن للمستخدم نسخ عنوان بريد المطور ونص الرسالة إلى
+            حافظة الجهاز لإرسالها بالطريقة التي يختارها. لا يرفق التطبيق أي بيانات
+            مالية تلقائياً.
           </p>
           <p>
             تخضع عملية إرسال البريد لممارسات مزوّد البريد، وقد نحتفظ بمراسلات الدعم
@@ -1108,15 +1376,22 @@
             وتحديثه وتشغيله وأمان الجهاز. تتم هذه المعالجة بصورة مستقلة عن المطوّر
             ووفق سياسات تلك الجهات.
           </p>
+          <h3>تفضيلات عرض صفحة الخصوصية</h3>
+          <p>
+            قد تحفظ صفحة سياسة الخصوصية تفضيلي لغة العرض والمظهر محليًا في متصفح المستخدم لتذكرهما عند الزيارة التالية.
+            ولا يستخدم هذا التخزين لحفظ المصروفات أو المعلومات المالية أو إنشاء حساب مستخدم.
+          </p>
         </div>
         <div lang="en">
           <h2>10. External Actions and Services</h2>
           <h3>Sending feedback or requesting support</h3>
           <p>
-            When you choose “Send Feedback,” the app opens an available email app with a prepared message.
-            The message is not sent until you review and approve it. It may include general technical details
-            such as the app name, version number, operating system, and app language, along with your email
-            address and the message content you choose. The app does not automatically attach financial data.
+            When you choose “Send Feedback,” the app prepares a support message containing the feedback type,
+            your message, and general technical details such as the app name, version number, operating system,
+            and app language. If a suitable email app is available, the app opens it with the prepared message,
+            and nothing is sent until you review and approve it. If no suitable email app is available, you can
+            copy the developer’s email address and the prepared message to the device clipboard and send it using
+            a method you choose. The app does not automatically attach any financial data.
           </p>
           <p>
             Email delivery is subject to your email provider’s practices. We may retain support correspondence
@@ -1134,6 +1409,12 @@
             and securing the app. This processing is independent of the developer and is governed by those parties’
             policies.
           </p>
+          <h3>Privacy Policy Page Display Preferences</h3>
+          <p>
+            The privacy policy page may store your preferred display language and theme locally in your browser to
+            remember them on future visits. This storage is not used to store expenses or financial information, or to
+            create a user account.
+          </p>
         </div>
       </section>
       <section id="retention">
@@ -1142,15 +1423,23 @@
           <h3>البيانات المحلية</h3>
           <p>
             تبقى البيانات المحلية على الجهاز إلى أن يحذفها المستخدم من داخل التطبيق،
-            أو يمسح بيانات التطبيق من إعدادات الجهاز، أو يزيل التطبيق. قد يؤدي حذف
-            التطبيق أو مسح بياناته إلى فقدان البيانات المحلية نهائياً إذا لم توجد نسخة
-            احتياطية صالحة.
+            أو يمسح بيانات التطبيق من إعدادات الجهاز، أو يزيل التطبيق. يمكن حذف البيانات التي يتيح التطبيق حذفها من خلال
+            وظائفه المخصصة. أما مسح جميع بيانات التطبيق من إعدادات الجهاز أو إزالة التطبيق فقد يؤدي إلى فقد البيانات
+            المحلية ومواد التعافي، خصوصًا عند عدم وجود نسخة احتياطية صالحة.
           </p>
           <h3>الملفات المصدرة</h3>
           <p>
             تبقى النسخ الاحتياطية وملفات CSV وPDF والصور في المواقع أو التطبيقات التي
             اختار المستخدم حفظها أو مشاركتها معها، ويجب حذفها من تلك المواقع بصورة
             مستقلة.
+          </p>
+          <p>
+            أما ملفات التصدير المؤقتة التي ينشئها التطبيق داخل مساحة التطبيق لغرض
+            المشاركة، بما فيها ملفات النسخ الاحتياطية وCSV وتقارير PDF وصور ملخص
+            الشهر، فتُعتبر منتهية بعد 24 ساعة وتُنظف الملفات المنتهية عند تشغيل
+            التطبيق لاحقاً. لا يؤدي هذا التنظيف إلى حذف أي نسخة حفظها المستخدم أو
+            أرسلها إلى تطبيق أو موقع خارجي. وتختلف مواد التعافي المؤقتة الخاصة باستعادة النسخ الاحتياطية عن ملفات
+            التصدير المؤقتة؛ إذ قد تبقى محفوظة محليًا إلى حين اكتمال الاستعادة أو التعافي بصورة آمنة.
           </p>
           <h3>مراسلات الدعم</h3>
           <p>
@@ -1170,14 +1459,23 @@
           <h3>Local data</h3>
           <p>
             Local data remains on the device until you delete it in the app, clear the app’s data in device settings,
-            or uninstall the app. Clearing app data or uninstalling the app may permanently remove local data if no
-            valid backup exists.
+            or uninstall the app. You can delete data that the app allows deleting through its dedicated features.
+            Clearing all app data in device settings or uninstalling the app may permanently remove local data and
+            recovery materials, especially if no valid backup exists.
           </p>
           <h3>Exported files</h3>
           <p>
             Backups, CSV files, PDF files, and images remain in the locations or apps where you chose to save or share
             them.
             They must be deleted separately from those locations.
+          </p>
+          <p>
+            Temporary export files created inside the app for sharing, including
+            backup, CSV, PDF report, and monthly summary image files, are considered
+            expired after 24 hours, and expired files are cleaned up on a later app
+            startup. This cleanup does not delete any copy that you saved or sent to
+            another app or external location. Temporary recovery materials used for backup restoration differ from
+            temporary export files; they may remain stored locally until restoration or recovery completes safely.
           </p>
           <h3>Support correspondence</h3>
           <p>
@@ -1197,14 +1495,10 @@
         <div lang="ar">
           <h2>12. صلاحيات الجهاز</h2>
           <p>
-            يلتزم التطبيق بطلب أقل قدر لازم من الوصول. وقد يستخدم، بحسب الميزات
-            المفعّلة وإصدار نظام التشغيل:
+            يلتزم التطبيق بطلب أقل قدر لازم من الوصول. لا يطلب التطبيق صلاحية الوصول إلى البصمة أو الوجه ولا يعالج
+            بيانات بيومترية. قد يستخدم التطبيق، بحسب الميزات وإصدار نظام التشغيل:
           </p>
           <ul>
-            <li>
-              <strong>التحقق البيومتري:</strong> لعرض نافذة التحقق الآمنة عند تفعيل
-              قفل التطبيق بالبصمة أو الوجه.
-            </li>
             <li>
               <strong>اختيار الملفات:</strong> لاختيار ملف استيراد أو مكان حفظ عبر
               واجهات النظام التي يتحكم فيها المستخدم.
@@ -1226,12 +1520,11 @@
         <div lang="en">
           <h2>12. Device Permissions</h2>
           <p>
-            The app is designed to request the minimum access necessary. Depending on enabled features and your
-            operating system version, it may use:
+            The app is designed to request the minimum access necessary. The app does not request biometric
+            authentication permission or access to device biometrics. Depending on enabled features and your operating
+            system version, it may use:
           </p>
           <ul>
-            <li><strong>Biometric authentication:</strong> to display the secure authentication prompt when fingerprint
-              or face app lock is enabled.</li>
             <li><strong>File selection:</strong> to choose an import file or save location through system interfaces you
               control.</li>
             <li><strong>Sharing and opening links:</strong> to open the share sheet, email app, browser, or app store
@@ -1305,9 +1598,67 @@
 
       const toggleButton = document.getElementById("languageToggle");
       const contentsNav = document.querySelector("nav.toc");
+      const themeSwitch = document.getElementById("themeSwitch");
+      const themeLightBtn = document.getElementById("themeLightBtn");
+      const themeDarkBtn = document.getElementById("themeDarkBtn");
+      const colorSchemeMeta = document.getElementById("colorSchemeMeta");
+      const themeColorMeta = document.getElementById("themeColorMeta");
+      const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+      const themeLabels = {
+        ar: { group: "مبدّل المظهر", light: "المظهر الفاتح", dark: "المظهر الداكن" },
+        en: { group: "Theme switcher", light: "Light theme", dark: "Dark theme" }
+      };
+
+      let currentLang = "en";
+      let currentThemePref = ["system", "light", "dark"].includes(window.__privacyThemePref)
+        ? window.__privacyThemePref
+        : "system";
+
+      function resolveTheme(pref) {
+        const systemDark = darkQuery ? darkQuery.matches : false;
+        return pref === "system" ? (systemDark ? "dark" : "light") : pref;
+      }
+
+      function updateThemeUI() {
+        const labels = themeLabels[currentLang] || themeLabels.en;
+        const resolved = resolveTheme(currentThemePref);
+        if (themeSwitch) {
+          themeSwitch.setAttribute("aria-label", labels.group);
+        }
+        if (themeLightBtn) {
+          themeLightBtn.setAttribute("aria-pressed", resolved === "light" ? "true" : "false");
+          themeLightBtn.setAttribute("aria-label", labels.light);
+          themeLightBtn.setAttribute("title", labels.light);
+        }
+        if (themeDarkBtn) {
+          themeDarkBtn.setAttribute("aria-pressed", resolved === "dark" ? "true" : "false");
+          themeDarkBtn.setAttribute("aria-label", labels.dark);
+          themeDarkBtn.setAttribute("title", labels.dark);
+        }
+      }
+
+      function applyTheme(pref, persist) {
+        if (!["system", "light", "dark"].includes(pref)) pref = "system";
+        currentThemePref = pref;
+        const resolved = resolveTheme(pref);
+        document.documentElement.setAttribute("data-theme-pref", pref);
+        document.documentElement.setAttribute("data-theme", resolved);
+        if (colorSchemeMeta) {
+          colorSchemeMeta.setAttribute("content", pref === "system" ? "light dark" : resolved);
+        }
+        if (themeColorMeta) {
+          themeColorMeta.setAttribute("content", resolved === "dark" ? "#101D19" : "#003C2E");
+        }
+        if (persist) {
+          try { localStorage.setItem("expensey_privacy_theme", pref); } catch (_) { }
+        }
+        updateThemeUI();
+      }
 
       function setLanguage(lang) {
         if (!["ar", "en"].includes(lang)) lang = "en";
+        currentLang = lang;
 
         document.documentElement.classList.remove("ar-active", "en-active");
         document.documentElement.classList.add(lang + "-active");
@@ -1330,6 +1681,7 @@
           toggleButton.setAttribute("aria-label", lang === "ar" ? "Switch to English" : "التبديل إلى العربية");
         }
 
+        updateThemeUI();
         try { localStorage.setItem("expensey_privacy_lang", lang); } catch (_) { }
       }
 
@@ -1340,11 +1692,37 @@
       const browserLang = (navigator.language || navigator.userLanguage || "").toLowerCase();
       const initialLang = window.__privacyLang || savedLang || (browserLang.startsWith("ar") ? "ar" : "en");
       setLanguage(initialLang);
+      applyTheme(currentThemePref, false);
 
       if (toggleButton) {
         toggleButton.addEventListener("click", function () {
           setLanguage(toggleButton.getAttribute("data-lang"));
         });
+      }
+
+      if (themeLightBtn) {
+        themeLightBtn.addEventListener("click", function () {
+          applyTheme("light", true);
+        });
+      }
+
+      if (themeDarkBtn) {
+        themeDarkBtn.addEventListener("click", function () {
+          applyTheme("dark", true);
+        });
+      }
+
+      if (darkQuery) {
+        const onSystemChange = function () {
+          if (currentThemePref === "system") {
+            applyTheme("system", false);
+          }
+        };
+        if (darkQuery.addEventListener) {
+          darkQuery.addEventListener("change", onSystemChange);
+        } else if (darkQuery.addListener) {
+          darkQuery.addListener(onSystemChange);
+        }
       }
     });
   </script>
